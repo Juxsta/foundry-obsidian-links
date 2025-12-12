@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.2] - 2025-12-11
+
+### Fixed
+- MutationObserver now watches for any element containing `data-obsidian` links
+- Catches links added asynchronously after container elements render
+
 ## [1.0.1] - 2025-12-11
 
 ### Fixed

@@ -46,12 +46,12 @@ Hooks.once('ready', () => {
     for (const mutation of mutations) {
       for (const node of mutation.addedNodes) {
         if (node.nodeType === Node.ELEMENT_NODE) {
-          // Check if this is a journal sheet or contains one
-          if (node.classList?.contains('journal-sheet') || node.querySelector?.('.journal-sheet')) {
-            attachObsidianHandlers(node);
+          // Check if the added node itself is an obsidian link
+          if (node.tagName === 'A' && node.hasAttribute('data-obsidian')) {
+            attachObsidianHandlers(node.parentElement || document.body);
           }
-          // Also check for journal entry content
-          if (node.classList?.contains('journal-entry-content') || node.querySelector?.('.journal-entry-content')) {
+          // Check if the node contains any obsidian links (for any added element)
+          if (node.querySelector?.('a[data-obsidian]')) {
             attachObsidianHandlers(node);
           }
         }
@@ -63,4 +63,4 @@ Hooks.once('ready', () => {
   console.log('[obsidian-links] MutationObserver initialized for dynamic content');
 });
 
-console.log('[obsidian-links] Obsidian link handler loaded (v1.0.1)');
+console.log('[obsidian-links] Obsidian link handler loaded (v1.0.2)');

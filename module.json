@@ -2,7 +2,7 @@
   "id": "obsidian-links",
   "title": "Obsidian Links",
   "description": "Opens data-obsidian links as Obsidian URIs in journal entries. Enables linking Foundry VTT journals to your Obsidian vault.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "compatibility": {
     "minimum": "13",
     "verified": "13"
