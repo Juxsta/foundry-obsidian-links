@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.1] - 2025-12-11
+
+### Fixed
+- Fixed hook handlers not attaching in Foundry v13 due to timing issues
+- Added `renderJournalTextPageSheet` hook for text page content
+- Added MutationObserver fallback for dynamically loaded journal content
+
 ## [1.0.0] - 2025-12-11
 
 ### Added

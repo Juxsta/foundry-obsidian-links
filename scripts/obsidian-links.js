@@ -4,9 +4,7 @@
  * Uses vanilla JS instead of jQuery for Foundry v13 compatibility
  */
 
-function attachObsidianHandlers(html) {
-  // Handle both jQuery and HTMLElement
-  const element = html instanceof jQuery ? html[0] : (html.jquery ? html[0] : html);
+function attachObsidianHandlers(element) {
   if (!element || !element.querySelectorAll) return;
 
   const links = element.querySelectorAll('a[data-obsidian]');
@@ -27,23 +25,42 @@ function attachObsidianHandlers(html) {
   });
 }
 
-// Hook for journal page sheets
-Hooks.on('renderJournalPageSheet', (app, html) => {
-  attachObsidianHandlers(html);
-});
-
-// Hook for full journal sheets
+// Primary hook for Foundry v13 - use app.element which is the actual rendered DOM
 Hooks.on('renderJournalSheet', (app, html) => {
-  attachObsidianHandlers(html);
+  // In v13, try app.element first (the actual DOM element), fall back to html parameter
+  const element = app.element instanceof HTMLElement ? app.element :
+                  (app.element?.[0] || html?.[0] || html);
+  attachObsidianHandlers(element);
 });
 
-// Also try the HTML-specific hooks for Foundry v13
-Hooks.on('renderJournalPageSheetHTML', (app, html) => {
-  attachObsidianHandlers(html);
+// Also hook into journal text page rendering specifically
+Hooks.on('renderJournalTextPageSheet', (app, html) => {
+  const element = app.element instanceof HTMLElement ? app.element :
+                  (app.element?.[0] || html?.[0] || html);
+  attachObsidianHandlers(element);
 });
 
-Hooks.on('renderJournalSheetHTML', (app, html) => {
-  attachObsidianHandlers(html);
+// Fallback: Use a MutationObserver to catch dynamically added content
+Hooks.once('ready', () => {
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      for (const node of mutation.addedNodes) {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          // Check if this is a journal sheet or contains one
+          if (node.classList?.contains('journal-sheet') || node.querySelector?.('.journal-sheet')) {
+            attachObsidianHandlers(node);
+          }
+          // Also check for journal entry content
+          if (node.classList?.contains('journal-entry-content') || node.querySelector?.('.journal-entry-content')) {
+            attachObsidianHandlers(node);
+          }
+        }
+      }
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+  console.log('[obsidian-links] MutationObserver initialized for dynamic content');
 });
 
-console.log('[obsidian-links] Obsidian link handler loaded (v1.0.0)');
+console.log('[obsidian-links] Obsidian link handler loaded (v1.0.1)');
